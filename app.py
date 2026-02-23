@@ -1,6 +1,7 @@
 import os
 import sys
 import io
+import re
 import base64
 import webbrowser
 from threading import Timer
@@ -233,10 +234,22 @@ def login():
 def signup():
     if request.method == "POST":
         username = request.form.get("username")
-        hashed_pw = bcrypt.generate_password_hash(request.form.get("password")).decode('utf-8')
+        password = request.form.get("password")
+        confirm_password = request.form.get("confirm_password") # Make sure to get this if needed
+
+        # --- NEW VALIDATION CODE START ---
+        # Checks if username is alphanumeric only
+        if not re.match(r"^[a-zA-Z0-9]+$", username):
+            flash('Username must contain only letters and numbers (no spaces or symbols)!', 'danger')
+            return redirect(url_for('signup'))
+        # --- NEW VALIDATION CODE END ---
+
+        hashed_pw = bcrypt.generate_password_hash(password).decode('utf-8')
+        
         if User.query.filter_by(username=username).first():
             flash('Username exists!', 'danger')
             return redirect(url_for('signup'))
+            
         new_user = User(username=username, password=hashed_pw)
         db.session.add(new_user)
         db.session.commit()
