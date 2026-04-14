@@ -101,17 +101,28 @@
 
         .bond-paper { 
             width: 210mm; min-height: 297mm; background: white; 
-            padding: 15mm; margin-bottom: 30px; box-shadow: 0 0 20px rgba(0,0,0,0.1); 
-            display: flex; flex-direction: column; gap: 10mm; 
+            padding: 10mm; margin-bottom: 30px; box-shadow: 0 0 20px rgba(0,0,0,0.1); 
+            display: flex; flex-direction: column; gap: 5mm; 
         }
         
-        .id-row { display: flex; gap: 10mm; justify-content: center; padding-bottom: 10mm; border-bottom: 1px dashed #ddd; }
+        /* Adjusted row to fit 2 per page */
+        .id-row { 
+            display: flex; 
+            gap: 10mm; 
+            justify-content: center; 
+            padding-bottom: 5mm; 
+            border-bottom: 1px dashed #ddd;
+            height: 135mm; /* Forces height to allow two rows */
+            align-items: center;
+        }
+        .id-row:last-child { border-bottom: none; }
         
         /* ================= ID CARD DESIGN ================= */
         .id-card {
             width: 325px; height: 485px; position: relative; border-radius: 14px;
             background-size: 100% 100%; background-repeat: no-repeat;
             overflow: hidden; background-color: white;
+            border: 1px solid #eee; /* Added slight border for visibility */
         }
 
         .front { background-image: url("{{ url_for('static', filename='images/front.jpg', _external=True) }}"); }
@@ -177,9 +188,16 @@
 
         @media print {
             .sidebar, .selection-panel, .toolbar { display: none !important; }
-            body { background: white; }
-            .preview-main { padding: 0; overflow: visible; }
-            .bond-paper { box-shadow: none; margin: 0; page-break-after: always; }
+            body { background: white; overflow: visible; }
+            .preview-main { padding: 0; overflow: visible; display: block; }
+            .bond-paper { 
+                box-shadow: none; 
+                margin: 0; 
+                page-break-after: always; 
+                width: 210mm;
+                height: 297mm;
+                padding: 10mm;
+            }
         }
     </style>
 </head>
@@ -245,19 +263,9 @@
         const checkboxes = document.querySelectorAll('.batch-cb');
         const printQueue = document.getElementById('print-queue');
 
-        function updatePreview() {
-            const selected = Array.from(document.querySelectorAll('.batch-cb:checked'));
-            document.getElementById('countLabel').innerText = `${selected.length} employees selected`;
-            printQueue.innerHTML = '';
-
-            for (let i = 0; i < selected.length; i++) {
-                const cb = selected[i];
-                const sheet = document.createElement('div');
-                sheet.className = 'bond-paper';
-                
-                const row = document.createElement('div');
-                row.className = 'id-row';
-                row.innerHTML = `
+        function createIdRowHtml(cb) {
+            return `
+                <div class="id-row">
                     <div class="id-card front">
                         <div class="photo-ring">
                             <img src="${cb.dataset.photo}">
@@ -281,8 +289,29 @@
                             </div>
                         </div>
                     </div>
-                `;
-                sheet.appendChild(row);
+                </div>
+            `;
+        }
+
+        function updatePreview() {
+            const selected = Array.from(document.querySelectorAll('.batch-cb:checked'));
+            document.getElementById('countLabel').innerText = `${selected.length} employees selected`;
+            printQueue.innerHTML = '';
+
+            // Loop through selected items 2 at a time
+            for (let i = 0; i < selected.length; i += 2) {
+                const sheet = document.createElement('div');
+                sheet.className = 'bond-paper';
+                
+                // Add the first person
+                let sheetHtml = createIdRowHtml(selected[i]);
+
+                // Add the second person if they exist
+                if (selected[i + 1]) {
+                    sheetHtml += createIdRowHtml(selected[i + 1]);
+                }
+
+                sheet.innerHTML = sheetHtml;
                 printQueue.appendChild(sheet);
             }
         }

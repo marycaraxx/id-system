@@ -2,102 +2,137 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Print ID Batch | Municipality of Boac</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         :root {
-            --boac-forest: #004422; /* Dark green from photos */
-            --boac-lime: #89C541;   /* Lime green accent */
-            --boac-light: #E8F5E9;  /* Mesh pattern color */
+            /* Theme Colors (Matching the Dark Sidebar UI) */
+            --nav-dark: #1a1c2d;
+            --boac-green: #117554;
+            --boac-lime: #89C541;
+            --accent-blue: #3b82f6;
+            
+            /* ID Branding Colors */
+            --id-forest: #004422;
+            --id-mesh-bg: #E8F5E9;
         }
 
-        /* ===== Page Base ===== */
+        /* ===== Interface Styles ===== */
         body {
             margin: 0;
-            padding: 20px;
-            background: #555;
-            font-family: 'Montserrat', sans-serif;
+            padding: 0;
+            background-color: #474b55; /* Neutral background for preview */
+            font-family: 'Inter', sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
 
-        /* ===== Action Bar ===== */
         .no-print-header {
             width: 100%;
-            background: #222;
-            padding: 15px;
-            text-align: center;
+            background: var(--nav-dark);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             position: sticky;
             top: 0;
             z-index: 100;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+            color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-brand h1 {
+            font-size: 16px;
+            margin: 0;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
         }
 
         .btn {
-            padding: 12px 30px;
+            padding: 8px 18px;
             border-radius: 6px;
-            font-weight: 800;
-            border: none;
+            font-weight: 700;
+            font-size: 13px;
             cursor: pointer;
-            font-size: 14px;
-            text-transform: uppercase;
-            transition: 0.2s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: 0.2s ease;
         }
 
-        .btn-print { background: var(--boac-lime); color: #fff; }
-        .btn-home { background: #fff; color: #333; margin-left: 10px; }
-        .btn:hover { opacity: 0.9; transform: scale(1.02); }
+        .btn-print { background: #fbbf24; color: #000; }
+        .btn-print:hover { background: #f59e0b; transform: scale(1.02); }
 
-        /* ===== A4 Print Layout ===== */
+        .btn-home { background: rgba(255,255,255,0.1); color: #fff; }
+        .btn-home:hover { background: rgba(255,255,255,0.2); }
+
+        /* ===== A4 Container ===== */
         .print-container {
             width: 210mm;
-            background: #fff;
-            padding: 10mm;
+            min-height: 297mm;
+            background: white;
+            padding: 15mm;
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 15mm; /* Space for cutting */
-            box-shadow: 0 0 20px rgba(0,0,0,0.4);
+            gap: 10mm 15mm;
+            box-sizing: border-box;
+            margin: 20px 0;
+            box-shadow: 0 0 30px rgba(0,0,0,0.4);
         }
 
-        /* ===== ID Card (Exact Size: 86mm x 130mm) ===== */
+        /* ===== ID Card (86mm x 130mm) ===== */
         .id-card-item {
             width: 86mm;
             height: 130mm;
-            background-color: #fff;
+            background-color: white;
             position: relative;
             overflow: hidden;
             page-break-inside: avoid;
-            border: 1px solid #ddd;
+            font-family: 'Montserrat', sans-serif;
+            border: 0.2mm solid #ddd;
         }
 
-        /* ===== Exact Honeycomb Mesh ===== */
+        /* Honeycomb mesh from ID Preview */
         .id-card-item::before {
             content: "";
             position: absolute;
             inset: 0;
             background-image: 
-                linear-gradient(30deg, var(--boac-light) 12%, transparent 12.5%, transparent 87%, var(--boac-light) 87.5%),
-                linear-gradient(150deg, var(--boac-light) 12%, transparent 12.5%, transparent 87%, var(--boac-light) 87.5%),
+                linear-gradient(30deg, var(--id-mesh-bg) 12%, transparent 12.5%, transparent 87%, var(--id-mesh-bg) 87.5%),
+                linear-gradient(150deg, var(--id-mesh-bg) 12%, transparent 12.5%, transparent 87%, var(--id-mesh-bg) 87.5%),
                 linear-gradient(60deg, #f9fff9 25%, transparent 25.5%, transparent 75%, #f9fff9 75%);
-            background-size: 20px 35px;
+            background-size: 15px 26px;
             opacity: 0.5;
             z-index: 0;
         }
 
-        /* ===== SVG Waves (Replicating Picture 1 & 2) ===== */
         .wave-svg {
             position: absolute;
             inset: 0;
             width: 100%;
             height: 100%;
             z-index: 1;
-            pointer-events: none;
         }
 
-        /* ===== Content Overlay ===== */
         .content {
             position: relative;
             z-index: 2;
@@ -108,80 +143,101 @@
             align-items: center;
         }
 
-        .header-logo { width: 50px; margin-bottom: 4px; }
-        .gov-text { font-size: 9px; margin: 0; font-weight: 500; }
-        .municipality { font-size: 15px; font-weight: 900; margin: 1px 0; color: #000; }
-        .province { font-size: 10px; margin: 0; font-weight: 500; }
+        .header-logo { width: 45px; margin-bottom: 2px; }
+        .gov-text { font-size: 7.5px; margin: 0; font-weight: 700; color: #444; }
+        .municipality { font-size: 13.5px; font-weight: 900; margin: 0; color: #000; letter-spacing: 0.2px; }
+        .province { font-size: 9px; margin: 0; font-weight: 700; color: #555; }
 
-        /* Photo with Exact Ring */
+        /* Circular Photo Ring */
         .photo-ring {
-            width: 135px;
-            height: 135px;
+            width: 125px;
+            height: 125px;
             border-radius: 50%;
-            border: 4px solid #fff;
-            outline: 4px solid var(--boac-lime);
-            margin: 15px auto;
+            border: 3px solid #fff;
+            outline: 3px solid var(--boac-lime);
+            margin: 15px auto 8px;
             overflow: hidden;
-            background: #fff;
+            background: #f8f8f8;
             position: relative;
-            z-index: 5;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
         }
         .photo-ring img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* Text Layout (Exact Sizing) */
+        .id-number-pill {
+            background: var(--id-forest);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 14px;
+            border-radius: 12px;
+            margin-bottom: 5px;
+        }
+
         .nickname {
-            font-size: 50px;
+            font-size: 42px;
             font-weight: 900;
-            color: var(--boac-forest);
+            color: var(--id-forest);
             margin: 0;
-            line-height: 0.9;
-            letter-spacing: -1.5px;
+            line-height: 0.85;
+            text-transform: uppercase;
         }
 
         .full-name {
-            font-size: 17px;
-            font-weight: 700;
-            margin: 5px 0;
-            color: #000;
-        }
-
-        .dept-bar {
-            font-size: 9px;
+            font-size: 14px;
             font-weight: 800;
-            color: #117554;
-            border-top: 1px solid #ddd;
-            border-bottom: 1px solid #ddd;
-            padding: 4px 0;
-            margin: 8px 0;
-            width: 90%;
+            margin: 2px 0;
+            color: #222;
             text-transform: uppercase;
         }
 
-        .position {
-            font-size: 24px;
+        .dept-title {
+            font-size: 8px;
+            font-weight: 800;
+            color: var(--boac-green);
+            margin-top: 8px;
+            text-transform: uppercase;
+            width: 85%;
+            border-top: 0.5px solid #ccc;
+            padding-top: 4px;
+        }
+
+        /* Dark Green Designation Banner */
+        .position-banner {
+            background: var(--id-forest);
+            color: white;
+            width: 100%;
+            position: absolute;
+            bottom: 82px;
+            padding: 5px 0;
+            font-size: 16px;
             font-weight: 900;
-            color: var(--boac-forest);
             text-transform: uppercase;
+            letter-spacing: 0.5px;
+            z-index: 3;
         }
 
-        /* Footer / Signatory (Exact Bottom Placement) */
         .footer-signatory {
             position: absolute;
-            bottom: 30px;
+            bottom: 22px;
             width: 100%;
             text-align: center;
             color: #fff;
             z-index: 10;
         }
-        .mayor-name { font-size: 18px; font-weight: 800; margin: 0; }
-        .mayor-title { font-size: 12px; font-style: italic; margin: 0; font-weight: 400; }
+        .mayor-name { font-size: 17px; font-weight: 900; margin: 0; letter-spacing: 0.5px; }
+        .mayor-title { font-size: 9.5px; margin: 0; font-weight: 600; font-style: italic; opacity: 0.95; }
 
-        /* ===== Print Rules ===== */
+        /* ===== Print Overrides ===== */
         @media print {
-            .no-print-header { display: none; }
-            body { background: #fff; padding: 0; }
-            .print-container { box-shadow: none; padding: 0; width: 210mm; }
-            .id-card-item { border: 1px solid #eee; }
+            .no-print-header { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .print-container { 
+                box-shadow: none !important; 
+                margin: 0 !important; 
+                padding: 10mm;
+                width: 210mm;
+            }
+            .id-card-item { border: 0.1mm solid #eee; }
         }
     </style>
 </head>
@@ -189,8 +245,18 @@
 <body>
 
     <div class="no-print-header">
-        <button class="btn btn-print" onclick="window.print()">🖨️ PRINT BATCH (A4)</button>
-        <button class="btn btn-home" onclick="window.location.href='/'">🏠 BACK TO FORM</button>
+        <div class="header-brand">
+            <i class="fa-solid fa-id-card-clip" style="color: var(--boac-lime);"></i>
+            <h1>System / <span style="font-weight: 400; opacity: 0.7;">Batch Print Registry</span></h1>
+        </div>
+        <div class="button-group">
+            <a href="/" class="btn btn-home">
+                <i class="fa-solid fa-chevron-left"></i> Exit to Dashboard
+            </a>
+            <button class="btn btn-print" onclick="window.print()">
+                <i class="fa-solid fa-print"></i> Print Records
+            </button>
+        </div>
     </div>
 
     <div class="print-container">
@@ -198,11 +264,11 @@
         <div class="id-card-item">
             
             <svg class="wave-svg" viewBox="0 0 100 150" preserveAspectRatio="none">
-                <path d="M0,0 L100,0 V15 Q70,5 40,20 T0,12 Z" fill="#004422" />
-                <path d="M0,0 L100,0 V25 Q75,15 50,30 T0,20 Z" fill="#89C541" opacity="0.4"/>
+                <path d="M0,0 L100,0 V18 Q75,8 45,22 T0,14 Z" fill="#004422" />
+                <path d="M0,0 L100,0 V28 Q80,18 55,32 T0,22 Z" fill="#89C541" opacity="0.3"/>
                 
-                <path d="M0,150 L100,150 V125 Q70,140 40,115 T0,135 Z" fill="#004422" />
-                <path d="M0,150 L100,150 V135 Q75,145 50,125 T0,140 Z" fill="#89C541" />
+                <path d="M0,150 L100,150 V122 Q75,135 45,118 T0,132 Z" fill="#004422" />
+                <path d="M0,150 L100,150 V132 Q80,145 55,125 T0,140 Z" fill="#89C541" />
             </svg>
 
             <div class="content">
@@ -215,17 +281,22 @@
                     <img src="{{ url_for('static', filename='uploads/' + person.photo_filename) if person.photo_filename else '' }}">
                 </div>
 
+                <div class="id-number-pill">ID: {{ person.control_number or '2026-0001' }}</div>
+                
                 <div class="nickname">{{ person.nickname }}</div>
                 <div class="full-name">{{ person.full_name }}</div>
-                <div class="dept-bar">{{ person.office }}</div>
-                <div class="position">{{ person.position }}</div>
+                
+                <div class="dept-title">{{ person.office }}</div>
+            </div>
+
+            <div class="position-banner">
+                {{ person.position }}
             </div>
 
             <div class="footer-signatory">
                 <p class="mayor-name">ARMI DC. CARRION</p>
                 <p class="mayor-title">Municipal Mayor</p>
             </div>
-
         </div>
         {% endfor %}
     </div>

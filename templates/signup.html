@@ -126,7 +126,15 @@
         <form method="POST" action="{{ url_for('signup') }}">
             <div class="input-wrapper">
                 <i class="fa-solid fa-user-plus"></i>
-                <input type="text" name="username" placeholder="Choose Username" required>
+                <input 
+                    type="text" 
+                    name="username" 
+                    placeholder="Choose Username" 
+                    pattern="[a-zA-Z0-9]+" 
+                    title="Username must only contain letters and numbers (no spaces or special characters)." 
+                    oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '')"
+                    required
+                >
             </div>
             <div class="input-wrapper">
                 <i class="fa-solid fa-lock"></i>
